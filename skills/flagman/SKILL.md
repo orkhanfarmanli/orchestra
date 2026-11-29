@@ -35,7 +35,7 @@ Take the points top to bottom. For each:
 
 The summary is written for someone who has not read the ticket. It names the ticket, says what a user of the product would see, puts the entry's jargon in plain words, and carries a `file:line` to open.
 
-The recommendation opens with `Fix` or `Ignore`. Recommend a fix when users would notice the problem or something breaks, and say what changes and what it costs. Otherwise recommend ignoring it and give the reason. An entry that no longer holds at HEAD gets `Ignore` with that as the reason. When the entry is a step only the user can take, such as a dashboard setting, give the step.
+The recommendation opens with `Fix` or `Ignore`. Recommend a fix when users would notice the problem or something breaks, and say what changes and what it costs. Otherwise recommend ignoring it and argue it as fully: say what the check showed that makes the entry safe to leave, meaning who would run into it and what they would see, and what the fix would cost against that. An entry that no longer holds at HEAD gets `Ignore` with that as the reason. When the entry is a step only the user can take, such as a dashboard setting, give the step.
 
 The tickets and the `spec.md` beside the flags file are the plan. The plan was written before the code existed and planning makes mistakes, so it tells you what was intended, and whether that was right is part of every point. Hold the plan to the same test as the code, which is whether users would notice a problem or something breaks. Where the two disagree, say which one is the mistake. Where they agree and the test still fails, both are, and the fix changes both. A fix the plan rules out is as open as any other.
 
@@ -45,7 +45,7 @@ Whichever way a point is decided, the plan should end up describing the product.
 
 Put every question to the user through `AskUserQuestion`, one per call. A harness without that tool ends its turn on the question instead.
 
-A point's question names the ticket and the point in a few words and ends `fix or ignore?`. Its header is `N/M`. Its options are always `Fix` first, described by the fix the user would be agreeing to, then `Ignore`, described as marking the entry refused. Each description also names the plan line that choice rewrites, when there is one. Append ` (Recommended)` to the label of the one you recommend. The dialog adds its own free-text choice, which is where a question, pushback or a different fix arrives.
+A point's question names the ticket and the point in a few words and ends `fix or ignore?`. Its header is `N/M`. Its options are always `Fix` first, then `Ignore`, each described by what choosing it means for the product, in as much detail as the other. `Fix` names the fix the user would be agreeing to. `Ignore` names what the product keeps doing and who, if anyone, would notice. Each description also names the plan line that choice rewrites, when there is one. Append ` (Recommended)` to the label of the one you recommend. The dialog adds its own free-text choice, which is where a question, pushback or a different fix arrives.
 
 ## The answer
 
