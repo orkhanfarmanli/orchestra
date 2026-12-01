@@ -58,4 +58,6 @@ You are running in parallel with sibling ticket agents currently in flight: <NN 
 Your worktree is `<worktree path>` on branch `<branch>`. Start every Bash command with `cd <worktree path> &&`, use absolute paths under the worktree for every read and edit, and commit there. The ticket and spec stay at the main-checkout paths above: tick boxes in your own ticket file there. A wrong spec line becomes a flag instead of an edit, because siblings are reading the spec; this overrides the spec-editing line above. Keep every change inside your worktree and your own ticket file.
 
 The test database and cache are shared with siblings. Run every test as `<worktree test command>` with a 10-minute Bash timeout: its lock waits while a sibling's suite runs. Each run rebuilds the shared test database from the running worktree's migrations, so a sibling's schema appearing or vanishing between your runs is expected. Run lint and format commands inside your worktree.
+
+For the correctness review, use the target `<recorded sha>..<branch>, checked out at <worktree path>, so read files there` instead of `<recorded sha>..HEAD`. Its reviewer starts in the main checkout, where HEAD is not your branch.
 ```

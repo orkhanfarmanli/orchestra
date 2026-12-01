@@ -36,18 +36,18 @@ An entry earns its place only if a human must decide or do something: a spec or 
 
 ## Correctness review
 
-Call the Skill tool with skill `code-review` and args `xhigh`, followed by the target when one is given. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`. Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
+Call the Skill tool with skill `code-review` and args `xhigh`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`. Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
 
 ## Subagent prompt template
 
-Fill every angle-bracket slot with absolute paths. Paste the Flag bar and Correctness review paragraphs verbatim where marked.
+Fill every angle-bracket slot, paths as absolute paths and `<recorded sha>` with the sha from step 1. Paste the Flag bar and Correctness review paragraphs verbatim where marked.
 
 ```text
 Implement ticket <NN>: `<ticket path>`. The spec is `<spec path>`; read both before touching code.
 
 Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
 
-After that review and before committing, `git add -N` any new files so the diff shows them, then run a correctness review of your uncommitted diff with no target. <Correctness review paragraph>
+After that review, commit, then run a correctness review with the target `<recorded sha>..HEAD`, and amend its fixes into that commit. <Correctness review paragraph>
 
 The acceptance boxes are the ceiling. Build the smallest diff that ticks them and stop: reach for the standard library, a platform feature, or a dependency already installed before writing new code, and keep a single implementation concrete rather than behind an interface, a factory, or a config key. Before committing, re-read your diff against the boxes and delete what no box needs. A decision the ticket leaves open is a flag, not something to settle in code.
 
