@@ -6,7 +6,7 @@
 
 Run these after SKILL.md's Setup steps. Any step that can't be completed downgrades the run to sequential. Say which step failed and why in your first message.
 
-1. **Test lock.** Find `lockf` (macOS) or `flock` (Linux) with `command -v`. The lock file is `$(git rev-parse --git-common-dir)/orchestrate-tests.lock`. The **lock prefix** is `lockf <lock file>` or `flock <lock file>`. Every test command in the run carries it, whether you run it or a sibling does, so only one suite at a time touches the shared test database and cache.
+1. **Test lock.** Find `lockf` (macOS) or `flock` (Linux) with `command -v`. The lock file is `$(git rev-parse --git-common-dir)/orchestrator-tests.lock`. The **lock prefix** is `lockf <lock file>` or `flock <lock file>`. Every test command in the run carries it, whether you run it or a sibling does, so only one suite at a time touches the shared test database and cache.
 2. **Worktree root.** Worktrees live in `<repo root>/.claude/worktrees/`, inside the repository, so a container that mounts the repository also sees them. If `git check-ignore -q .claude/worktrees/` fails, append `.claude/worktrees/` to `.git/info/exclude`.
 3. **Worktree test command.** From the repository's AGENTS.md and CLAUDE.md, work out the command that runs one focused test file from inside a worktree. It must run the worktree's code against the shared test services, and it must include the lock prefix. Two gotchas:
    - A container wrapper launched from the worktree can start a second stack. Sail, for example, names the Compose project after the directory. Target the already running container with a working directory inside the mount instead.
@@ -17,7 +17,7 @@ Run these after SKILL.md's Setup steps. Any step that can't be completed downgra
 
 Do this for each ticket, right after claiming it:
 
-1. `git worktree add -b orchestrate/<feature dir name>/<NN> <worktree root>/orchestrate-<NN> HEAD`. Record the sha as the ticket's **base**. It includes every ticket integrated so far, so an unblocked ticket always starts on top of its blockers.
+1. `git worktree add -b orchestrator/<feature dir name>/<NN> <worktree root>/orchestrator-<NN> HEAD`. Record the sha as the ticket's **base**. It includes every ticket integrated so far, so an unblocked ticket always starts on top of its blockers.
 2. Copy in the gitignored config files that the test and lint commands read, for example `.env` or a local `phpunit.xml`. Copy config only, never caches.
 3. Clone the dependency directories (`vendor`, `node_modules`) with copy-on-write: `cp -cR` on macOS, `cp -R --reflink=auto` on Linux. They must be real copies. Composer's autoloader resolves symlinks to their target, so a symlinked `vendor` loads the main checkout's classes.
 
@@ -30,7 +30,7 @@ This replaces SKILL.md's one-at-a-time rule and its per-ticket steps 3 to 5.
   - In the worktree: `git -C <worktree> status --porcelain` is empty, and `git -C <worktree> log --oneline <base>..HEAD` shows at least one commit.
   - In the main checkout: `git status --porcelain -- . ":(exclude)<feature dir>"` is still empty. This is where a sibling that wrote outside its worktree shows up.
 - **Integrate**, one ticket at a time:
-  1. From the main checkout, run `git cherry-pick <base>..orchestrate/<feature dir name>/<NN>`.
+  1. From the main checkout, run `git cherry-pick <base>..orchestrator/<feature dir name>/<NN>`.
   2. Rerun the report's test commands from the main checkout, under the lock prefix.
   3. If they pass: set `**Status:** done`, record flags as SKILL.md describes, then run `git worktree remove <worktree>` and `git branch -D <branch>`.
 - **Fail.** Any of these counts as a failure:

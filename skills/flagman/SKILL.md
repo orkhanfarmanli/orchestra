@@ -1,6 +1,6 @@
 ---
 name: flagman
-description: Use when the user wants to go over a flags.md one entry at a time and decide what gets fixed, invoked as /flagman [path/to/flags.md]
+description: Use when the user wants to go over a flags.md one entry at a time and decide what gets fixed, invoked as /orchestra:flagman [path/to/flags.md]
 argument-hint: "[path/to/flags.md]"
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Arguments: `$ARGUMENTS`, the path to a `flags.md`, relative to the working directory. With no path, ask for one.
 
-You lead the walk and never implement a fix. `/fixer` does that later from `fixes.md`. The only files you edit are the flags file, `fixes.md`, the spec and the tickets.
+You lead the walk and never implement a fix. `/orchestra:fixer` does that later from `fixes.md`. The only files you edit are the flags file, `fixes.md`, the spec and the tickets.
 
 ## Setup
 
@@ -57,4 +57,4 @@ After a decision, rewrite the plan line the chosen option named, when there is o
 
 ## End of the walk
 
-When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /fixer <fixes path> to implement them.` K counts the entries in `fixes.md`. With none, say that no fixes are waiting.
+When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /orchestra:fixer <fixes path> to implement them.` K counts the entries in `fixes.md`. With none, say that no fixes are waiting.

@@ -1,0 +1,13 @@
+{
+  "name": "orkhanfarmanli",
+  "description": "Claude Code plugins by Orkhan",
+  "owner": {
+    "name": "Orkhan"
+  },
+  "plugins": [
+    {
+      "name": "orchestra",
+      "source": "./"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
-name: orchestrate
-description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestrate [issues-dir]
+name: orchestrator
+description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:orchestrator [issues-dir]
 argument-hint: "[issues-dir] [model] [--parallel[=N]]"
 disable-model-invocation: true
 ---
@@ -80,7 +80,7 @@ When its report arrives, check that `git status --porcelain -- . ":(exclude)<fea
 
 Run these once the final review reports done with a clean tree. They leave `flags.md` holding what was fixed and what needs the user.
 
-1. Collect every review finding in `flags.md`: the `### Review findings` entries and the `## Final review` lists. Bold flags are decisions and stay for the user. Entries that start `[fixed]`, `[refused]` or `[agreed]` are settled, by an earlier round or by the user in a `/flagman` walk, and stay as they are. Group the findings by the code they cite, one group per app or feature area, each finding in exactly one group.
+1. Collect every review finding in `flags.md`: the `### Review findings` entries and the `## Final review` lists. Bold flags are decisions and stay for the user. Entries that start `[fixed]`, `[refused]` or `[agreed]` are settled, by an earlier round or by the user in a `/orchestra:flagman` walk, and stay as they are. Group the findings by the code they cite, one group per app or feature area, each finding in exactly one group.
 2. Take one group at a time. Record `git rev-parse HEAD`, then spawn a fresh agent the same way as a ticket agent, with the prompt below.
 3. When its report arrives, verify from the repository root: `git status --porcelain -- . ":(exclude)<feature dir>"` is empty, `git diff <recorded sha>..HEAD` changes only what the report's `## Fixed` list describes, and the report's test commands pass when you rerun them.
 4. Pass: start each of the report's fixed findings with `[fixed]` in `flags.md`. Delete its dropped findings, and any heading left with nothing under it. Append each kept finding's reason to its entry, so the entry says what is unclear or what the user must decide. Fail (report says failed, the agent errored out, a dirty tree, a change outside `## Fixed`, or red tests): leave the group's findings, run no more rounds, and leave its commits for the user.

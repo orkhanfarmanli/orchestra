@@ -1,6 +1,6 @@
 ---
 name: fixer
-description: Use when the user wants the agreed fixes in a fixes.md implemented by fresh subagents, invoked as /fixer [path/to/fixes.md] [model]
+description: Use when the user wants the agreed fixes in a fixes.md implemented by fresh subagents, invoked as /orchestra:fixer [path/to/fixes.md] [model]
 argument-hint: "[path/to/fixes.md] [model]"
 disable-model-invocation: true
 ---
@@ -13,7 +13,7 @@ You coordinate and verify. You never implement a fix yourself. The only files yo
 
 ## Setup
 
-Read the whole file. Its entries are the bullets under each heading, copied there by a `/flagman` walk of the `flags.md` beside it. Each one ends with `**Agreed fix:** <the fix>`, which is what the user agreed to. With no entries, say so and stop.
+Read the whole file. Its entries are the bullets under each heading, copied there by a `/orchestra:flagman` walk of the `flags.md` beside it. Each one ends with `**Agreed fix:** <the fix>`, which is what the user agreed to. With no entries, say so and stop.
 
 Group the entries by the code they touch, each entry in exactly one group.
 

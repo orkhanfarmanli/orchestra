@@ -1,0 +1,8 @@
+{
+  "name": "orchestra",
+  "description": "Takes a directory of tickets to reviewed commits, then walks you through whatever still needs a human decision.",
+  "author": {
+    "name": "Orkhan"
+  },
+  "repository": "https://github.com/orkhanfarmanli/orchestra"
+}
