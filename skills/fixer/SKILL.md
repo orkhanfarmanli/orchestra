@@ -13,7 +13,7 @@ You coordinate and verify. You never implement a fix yourself. The only files yo
 
 ## Setup
 
-Read the whole file. Its entries are the bullets under each heading, copied there by a `/orchestra:flagman` walk of the `flags.md` beside it. Each one ends with `**Agreed fix:** <the fix>`, which is what the user agreed to. With no entries, say so and stop.
+Read the whole file. Its entries are the bullets under each heading, copied there by a `/orchestra:flagman` walk of the `flags.md` beside it. Each one ends with `**Agreed fix:** <the fix>`, which is what the user agreed to. Bullets that start `[fixed]` were done by an earlier run and are not entries. With no entries, say so and stop.
 
 Group the entries by the code they touch, each entry in exactly one group.
 
@@ -31,7 +31,7 @@ Make each fix the smallest diff that does what was agreed. Run the tests and lin
 End your report with exactly these sections: `## Changed` (one line per point with its files), `## Verification` (commands run and their output), `## Not done` (points backed out and why, or "none").
 ```
 
-When its report arrives, read `git diff` and rerun its commands. For every point that is done and verified, change `[agreed]` to `[fixed]` on its entry in the flags file, and delete its entry from `fixes.md` along with any heading left with nothing under it. A point that is not done keeps both. Start the next group only after that.
+When its report arrives, read `git diff` and rerun its commands. For every point that is done and verified, start its bullet with `[fixed]` in both the flags file and `fixes.md`, in place of `[agreed]` where the bullet has one. A point that is not done is left as it is. Start the next group only after that.
 
 ## Report
 

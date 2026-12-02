@@ -57,4 +57,4 @@ After a decision, rewrite the plan line the chosen option named, when there is o
 
 ## End of the walk
 
-When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /orchestra:fixer <fixes path> to implement them.` K counts the entries in `fixes.md`. With none, say that no fixes are waiting.
+When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /orchestra:fixer <fixes path> to implement them.` K counts the entries in `fixes.md` not marked `[fixed]`. With none, say that no fixes are waiting.
