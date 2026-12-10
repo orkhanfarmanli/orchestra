@@ -1,6 +1,6 @@
 ---
-name: orchestrator
-description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:orchestrator [issues-dir]
+name: conductor
+description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:conductor [issues-dir]
 argument-hint: "[issues-dir] [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]"
 disable-model-invocation: true
 ---
