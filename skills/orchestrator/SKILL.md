@@ -49,9 +49,11 @@ Fill every angle-bracket slot, paths as absolute paths and `<recorded sha>` with
 ```text
 Implement ticket <NN>: `<ticket path>`. The spec is `<spec path>`; read both before touching code.
 
-Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. <Review effort sentence> Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
+Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. <Review effort sentence> The spec for `mattpocock-skills:code-review` is `<ticket path>`, read with `<spec path>` for the detail behind its lines. Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
 
 After that review, commit, then run a correctness review with the target `<recorded sha>..HEAD`, and amend its fixes into that commit. <Correctness review paragraph>
+
+This ticket is one slice of the feature, and the other tickets in `<issues dir>` build the rest. A spec requirement this ticket doesn't name is not a finding. When a finding of either review reports something else missing, such as a caller, a route or a screen, read the other tickets that are not `done` and drop the finding if one of them adds it. Never build another ticket's work to settle a finding.
 
 The acceptance boxes are the ceiling. Build the smallest diff that ticks them and stop: reach for the standard library, a platform feature, or a dependency already installed before writing new code, and keep a single implementation concrete rather than behind an interface, a factory, or a config key. Before committing, re-read your diff against the boxes and delete what no box needs. A decision the ticket leaves open is a flag, not something to settle in code.
 
@@ -70,6 +72,8 @@ Commits `<start>..<end>` on the current branch implement tickets from `<issues d
 Before you fix a finding in either review below, read the ticket behind the code and its commit messages, and work out why the code is written that way. A fix that would reverse a choice a ticket made on purpose stays unfixed. Report it with the choice it would reverse.
 
 `<flags path>` holds the findings of earlier reviews of these commits. A finding already listed there is neither fixed nor reported again.
+
+Tickets in `<issues dir>` that are not `done` have yet to be built. When a finding in either review reports something missing, such as a spec requirement, a caller, a route or a screen, read those tickets. When one of them adds it, the finding is neither fixed nor reported.
 
 First review the run against the whole spec: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`. <Review effort sentence> Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
 
