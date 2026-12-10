@@ -23,7 +23,7 @@
 
 | Skill | Invoked as | What it does |
 | --- | --- | --- |
-| [orchestrator](skills/orchestrator/SKILL.md) | `/orchestra:orchestrator <issues-dir> [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole run, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
+| [orchestrator](skills/orchestrator/SKILL.md) | `/orchestra:orchestrator <issues-dir> [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole ticket set, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
 | [flagman](skills/flagman/SKILL.md) | `/orchestra:flagman <path/to/flags.md>` | Walks `flags.md` one entry per turn. You answer fix or ignore, and agreed fixes are copied to `fixes.md`. |
 | [fixer](skills/fixer/SKILL.md) | `/orchestra:fixer <path/to/fixes.md> [model] [--impl-effort=<level>]` | Implements the agreed fixes in `fixes.md` with fresh subagents. Commits nothing. |
 
@@ -44,7 +44,7 @@ The short forms `/orchestrator`, `/flagman` and `/fixer` also work as long as no
 Matt Pocock's skills produce the spec and the tickets, and his `implement` skill builds one piece of work from them. These three skills cover what was still done by hand around that.
 
 - **Running a whole ticket set.** `/orchestrator` works through every ticket in dependency order, with one fresh subagent per ticket, and verifies each one's commits before starting the next.
-- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the run as a whole also get Claude Code's built-in correctness review.
+- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the set as a whole also get Claude Code's built-in correctness review.
 - **A short list for the human.** Early runs put every review finding into `flags.md`. Fix rounds now settle the findings that have one obvious fix, so what remains is what needs your input.
 - **One decision per turn.** Going over `flags.md` by hand in a new session every time became `/flagman`, which gives a summary and a recommendation for each entry and asks fix or ignore.
 - **Deciding apart from fixing.** `/flagman` only evaluates and records what you agreed to. `/fixer` implements those fixes afterwards with fresh subagents.

@@ -18,9 +18,9 @@ Arguments: `$ARGUMENTS`. The first token is the issues directory. The second tok
 ## Setup
 
 1. Resolve the issues directory to an absolute path and list it. Tickets are `NN-slug.md`. Read every ticket's `Status:` and `Blocked by:` lines.
-2. From the repository root run `git status --porcelain -- . ":(exclude)<feature dir>"`. If it prints anything, stop and report: ticket agents commit, and would sweep those changes in. Note the current branch; all work lands there. No new branches, no push, no PR. Record `git rev-parse HEAD` as the run's **start**.
+2. From the repository root run `git status --porcelain -- . ":(exclude)<feature dir>"`. If it prints anything, stop and report: ticket agents commit, and would sweep those changes in. Note the current branch; all work lands there. No new branches, no push, no PR.
 3. In `~/.claude/plugins/installed_plugins.json`, take the `installPath` of the `mattpocock-skills@` entry and find `<installPath>/skills/*/implement/SKILL.md`. That file is the **implement path**. If there is no such entry or file, stop and report that the mattpocock-skills plugin is missing.
-4. Create `flags.md` in the feature directory if missing, containing only a `# <feature directory name> flags` heading.
+4. `flags.md` in the feature directory carries the **start**, the commit the ticket set began on, as a `Start: <sha>` line under its heading. Later sessions reuse it, so the final review covers every ticket in the set and not only this session's. If the file is missing, create it with a `# <feature directory name> flags` heading and that line, holding `git rev-parse HEAD`. If the file exists without the line, ask the user for the sha and add it.
 
 ## Loop
 
@@ -68,6 +68,8 @@ Once the loop ends with no ticket failed and at least one ticket done this run, 
 Commits `<start>..<end>` on the current branch implement tickets from `<issues dir>`. The spec is `<spec path>`.
 
 Before you fix a finding in either review below, read the ticket behind the code and its commit messages, and work out why the code is written that way. A fix that would reverse a choice a ticket made on purpose stays unfixed. Report it with the choice it would reverse.
+
+`<flags path>` holds the findings of earlier reviews of these commits. A finding already listed there is neither fixed nor reported again.
 
 First review the run against the whole spec: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`. <Review effort sentence> Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
 
