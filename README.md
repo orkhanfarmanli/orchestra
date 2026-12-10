@@ -23,9 +23,9 @@
 
 | Skill | Invoked as | What it does |
 | --- | --- | --- |
-| [orchestrator](skills/orchestrator/SKILL.md) | `/orchestra:orchestrator <issues-dir> [model] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole run, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
+| [orchestrator](skills/orchestrator/SKILL.md) | `/orchestra:orchestrator <issues-dir> [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole run, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
 | [flagman](skills/flagman/SKILL.md) | `/orchestra:flagman <path/to/flags.md>` | Walks `flags.md` one entry per turn. You answer fix or ignore, and agreed fixes are copied to `fixes.md`. |
-| [fixer](skills/fixer/SKILL.md) | `/orchestra:fixer <path/to/fixes.md> [model]` | Implements the agreed fixes in `fixes.md` with fresh subagents. Commits nothing. |
+| [fixer](skills/fixer/SKILL.md) | `/orchestra:fixer <path/to/fixes.md> [model] [--impl-effort=<level>]` | Implements the agreed fixes in `fixes.md` with fresh subagents. Commits nothing. |
 
 ## Usage
 
@@ -37,7 +37,7 @@
 
 The short forms `/orchestrator`, `/flagman` and `/fixer` also work as long as no other command has taken the name.
 
-`/orchestrator` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/orchestrator/PARALLEL.md).
+`/orchestrator` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/orchestrator/PARALLEL.md). `--impl-effort=<level>` on `/orchestrator` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort, and needs Claude Code v2.1.292 or later. `--review-effort=<level>` on `/orchestrator` sets the level of the reviews those subagents run. Without it the correctness review runs at `xhigh`.
 
 ## Why these exist
 
@@ -74,7 +74,7 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
 
 ### Also required
 
-- Claude Code's built-in `code-review` skill, which the correctness reviews call at `xhigh`.
+- Claude Code's built-in `code-review` skill, which the correctness reviews call at `xhigh` unless `--review-effort` is given.
 
 ## Install
 

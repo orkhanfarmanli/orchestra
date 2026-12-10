@@ -1,13 +1,17 @@
 ---
 name: orchestrator
 description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:orchestrator [issues-dir]
-argument-hint: "[issues-dir] [model] [--parallel[=N]]"
+argument-hint: "[issues-dir] [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]"
 disable-model-invocation: true
 ---
 
 # Orchestrate a ticket set
 
 Arguments: `$ARGUMENTS`. The first token is the issues directory. The second token, when present, is the model for the ticket agents; without it they run on the harness default. The feature directory is the issues directory's parent; `spec.md` and `flags.md` live there. You coordinate and verify. You never implement a ticket or a fix yourself.
+
+`--impl-effort=<level>`, anywhere in the arguments and not counted as a token above, sets the agents' effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it they run at the harness default.
+
+`--review-effort=<level>`, read the same way, sets the level of the reviewers those agents start. `<review effort>` below is that level, or `xhigh` without the flag. `<Review effort sentence>` below is "On every Agent call that `mattpocock-skills:code-review` has you make, set `effort` to `<review effort>`.", and is left out without the flag.
 
 `--parallel` or `--parallel=N`, anywhere in the arguments and not counted as a token above, switches to parallel mode with at most N tickets in flight (default 3). Without it the run is sequential. In parallel mode, read `PARALLEL.md` in this skill's directory before Setup: it adds worktree setup, replaces the one-at-a-time rule and per-ticket verification, and extends the subagent prompt.
 
@@ -25,7 +29,7 @@ A ticket is workable when its `Status:` is `ready-for-agent` and every ticket in
 Per ticket:
 
 1. Set `**Status:** claimed` in the ticket file. Record `git rev-parse HEAD`.
-2. Spawn one fresh agent with the Agent tool: `subagent_type: general-purpose`, `model` set only if the second token was given, prompt from the template below. The agent needs the Agent tool itself for its review step, so never pick a type that lacks it.
+2. Spawn one fresh agent with the Agent tool: `subagent_type: general-purpose`, `model` set only if the second token was given, `effort` set only if `--impl-effort` was given, prompt from the template below. The agent needs the Agent tool itself for its review step, so never pick a type that lacks it.
 3. When its report arrives, verify from the repository root: `git status --porcelain -- . ":(exclude)<feature dir>"` is empty and `git log --oneline <recorded sha>..HEAD` shows at least one commit.
 4. Pass: set `**Status:** done`. Append the report's flags that clear the bar below to `flags.md` under `## NN <ticket H1 title>`, and its `## Review findings` under a `### Review findings` subheading there.
 5. Fail (report says failed, tree dirty, no commit, or the agent errored out): leave `claimed`, append `## NN <ticket H1 title>` to `flags.md` with one line saying what stopped, stop the loop, report.
@@ -36,7 +40,7 @@ An entry earns its place only if a human must decide or do something: a spec or 
 
 ## Correctness review
 
-Call the Skill tool with skill `code-review` and args `xhigh`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`. Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
+Call the Skill tool with skill `code-review` and args `<review effort>`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`. Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
 
 ## Subagent prompt template
 
@@ -45,7 +49,7 @@ Fill every angle-bracket slot, paths as absolute paths and `<recorded sha>` with
 ```text
 Implement ticket <NN>: `<ticket path>`. The spec is `<spec path>`; read both before touching code.
 
-Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
+Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. <Review effort sentence> Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
 
 After that review, commit, then run a correctness review with the target `<recorded sha>..HEAD`, and amend its fixes into that commit. <Correctness review paragraph>
 
@@ -65,7 +69,7 @@ Commits `<start>..<end>` on the current branch implement tickets from `<issues d
 
 Before you fix a finding in either review below, read the ticket behind the code and its commit messages, and work out why the code is written that way. A fix that would reverse a choice a ticket made on purpose stays unfixed. Report it with the choice it would reverse.
 
-First review the run against the whole spec: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`. Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
+First review the run against the whole spec: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`. <Review effort sentence> Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
 
 Then run a correctness review with the target `<start>..HEAD`. <Correctness review paragraph>
 
