@@ -90,7 +90,3 @@ claude plugin update orchestra@orkhanfarmanli
 ```
 
 If you installed these skills with `npx skills` before, remove those copies. They no longer update, and a stale `flagman` or `fixer` in `~/.claude/skills/` keeps the short name for itself.
-
-```bash
-npx skills@latest remove orchestrate flagman fixer -g
-```
