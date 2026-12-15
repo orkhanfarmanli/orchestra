@@ -34,7 +34,7 @@
     },
     "review_effort": {
       "type": "string",
-      "title": "Review effort",
+      "title": "Ticket review effort",
       "description": "Level of the reviews in each ticket when --review-effort is not passed",
       "options": [
         "low",

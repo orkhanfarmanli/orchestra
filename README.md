@@ -37,9 +37,20 @@
 
 The short forms `/conductor`, `/flagman` and `/fixer` also work as long as no other command has taken the name.
 
-`/conductor` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/conductor/PARALLEL.md). `--impl-effort=<level>` on `/conductor` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort. `--review-effort=<level>` on `/conductor` sets the level of the reviews those subagents run.
+`/conductor` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/conductor/PARALLEL.md). `--impl-effort=<level>` on `/conductor` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort. `--review-effort=<level>` on `/conductor` sets the level of the reviews those subagents run. Without the model or these flags, the [settings](#settings) apply.
 
-Without a model or these flags the skills use your defaults: Opus, the harness effort, `high` reviews per ticket and `xhigh` reviews in the final review. Change them in `/config`, where the orchestra plugin adds a row for each.
+## Settings
+
+Run `/config` to change the defaults. The orchestra plugin adds a row for each setting there, and a run's own argument or flag takes precedence.
+
+| Setting | Default | Applies to | Overridden by |
+| --- | --- | --- | --- |
+| Subagent model | `opus` | Every subagent `/conductor` and `/fixer` start | `[model]` |
+| Implementation effort | `inherit` | Every subagent `/conductor` and `/fixer` start | `--impl-effort` |
+| Ticket review effort | `high` | The reviews each ticket agent runs | `--review-effort` |
+| Final review effort | `xhigh` | The reviews in `/conductor`'s final review | `--review-effort` |
+
+`inherit` leaves the effort to the harness. Claude Code saves the settings in `~/.claude/settings.json` under `pluginConfigs["orchestra@orkhanfarmanli"].options`.
 
 ## Why these exist
 
@@ -77,7 +88,7 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
 ### Also required
 
 - Claude Code v2.1.292 or later.
-- Claude Code's built-in `code-review` skill, which the correctness reviews call at the review effort.
+- Claude Code's built-in `code-review` skill, which the correctness reviews call at the ticket or final review effort.
 
 ## Install
 
