@@ -4,5 +4,59 @@
   "author": {
     "name": "Orkhan"
   },
-  "repository": "https://github.com/orkhanfarmanli/orchestra"
+  "repository": "https://github.com/orkhanfarmanli/orchestra",
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Subagent model",
+      "description": "Model for ticket, review and fix agents when no model is passed",
+      "options": [
+        "opus",
+        "sonnet",
+        "haiku",
+        "fable"
+      ],
+      "default": "opus"
+    },
+    "impl_effort": {
+      "type": "string",
+      "title": "Implementation effort",
+      "description": "Effort level of those agents when --impl-effort is not passed. inherit leaves it to the harness",
+      "options": [
+        "inherit",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default": "inherit"
+    },
+    "review_effort": {
+      "type": "string",
+      "title": "Review effort",
+      "description": "Level of the reviews in each ticket when --review-effort is not passed",
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default": "high"
+    },
+    "final_review_effort": {
+      "type": "string",
+      "title": "Final review effort",
+      "description": "Level of the reviews in the final review of the whole ticket set when --review-effort is not passed",
+      "options": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default": "xhigh"
+    }
+  }
 }

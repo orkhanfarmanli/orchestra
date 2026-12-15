@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Run a fixes file
 
-Arguments: `$ARGUMENTS`. The first token is the path to a `fixes.md`, relative to the working directory. With no path, ask for one. The second token, when present, is the model for the fix agents. Without it they run on `opus`. `--impl-effort=<level>`, anywhere in the arguments and not counted as a token, sets their effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it they run at the harness default.
+Arguments: `$ARGUMENTS`. The first token is the path to a `fixes.md`, relative to the working directory. With no path, ask for one. The second token, when present, is the model for the fix agents. Without it they run on `${user_config.model}`. `--impl-effort=<level>`, anywhere in the arguments and not counted as a token, sets their effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it the level is `${user_config.impl_effort}`. The level `inherit` means the harness default.
 
 You coordinate and verify. You never implement a fix yourself. The only files you edit are the fixes file and the `flags.md` beside it.
 
@@ -19,7 +19,7 @@ Group the entries by the code they touch, each entry in exactly one group.
 
 ## One group at a time
 
-Per group, spawn a fresh agent with the Agent tool, `subagent_type: general-purpose`, `model` set to the fix model and `effort` set only if `--impl-effort` was given, with this prompt:
+Per group, spawn a fresh agent with the Agent tool, `subagent_type: general-purpose`, `model` set to the fix model and `effort` set to the effort level unless it is `inherit`, with this prompt:
 
 ```text
 Fix the points below from `<absolute fixes path>`, the agreed fixes from a review of work on the current branch. Each one is copied exactly and ends with the fix the user agreed to.

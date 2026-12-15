@@ -7,11 +7,11 @@ disable-model-invocation: true
 
 # Orchestrate a ticket set
 
-Arguments: `$ARGUMENTS`. The first token is the issues directory. The second token, when present, is the model for the ticket agents; without it they run on the harness default. The feature directory is the issues directory's parent; `spec.md` and `flags.md` live there. You coordinate and verify. You never implement a ticket or a fix yourself.
+Arguments: `$ARGUMENTS`. The first token is the issues directory. The second token, when present, is the **model** for the ticket agents; without it the model is `${user_config.model}`. The feature directory is the issues directory's parent; `spec.md` and `flags.md` live there. You coordinate and verify. You never implement a ticket or a fix yourself.
 
-`--impl-effort=<level>`, anywhere in the arguments and not counted as a token above, sets the agents' effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it they run at the harness default.
+`--impl-effort=<level>`, anywhere in the arguments and not counted as a token above, sets the agents' effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it the level is `${user_config.impl_effort}`. The level `inherit` means the harness default.
 
-`--review-effort=<level>`, read the same way, sets the level of the reviewers those agents start. `<review effort>` below is that level, or `xhigh` without the flag. `<Review effort sentence>` below is "On every Agent call that `mattpocock-skills:code-review` has you make, set `effort` to `<review effort>`.", and is left out without the flag.
+`--review-effort=<level>`, read the same way, sets the level of the reviewers those agents start. `<review effort>` below is that level. Without the flag it is `${user_config.review_effort}` in the ticket prompt and `${user_config.final_review_effort}` in the final review prompt. `<Review effort sentence>` below is "On every Agent call that `mattpocock-skills:code-review` has you make, set `effort` to `<review effort>`."
 
 `--parallel` or `--parallel=N`, anywhere in the arguments and not counted as a token above, switches to parallel mode with at most N tickets in flight (default 3). Without it the run is sequential. In parallel mode, read `PARALLEL.md` in this skill's directory before Setup: it adds worktree setup, replaces the one-at-a-time rule and per-ticket verification, and extends the subagent prompt.
 
@@ -29,7 +29,7 @@ A ticket is workable when its `Status:` is `ready-for-agent` and every ticket in
 Per ticket:
 
 1. Set `**Status:** claimed` in the ticket file. Record `git rev-parse HEAD`.
-2. Spawn one fresh agent with the Agent tool: `subagent_type: general-purpose`, `model` set only if the second token was given, `effort` set only if `--impl-effort` was given, prompt from the template below. The agent needs the Agent tool itself for its review step, so never pick a type that lacks it.
+2. Spawn one fresh agent with the Agent tool: `subagent_type: general-purpose`, `model` set to the model, `effort` set to the effort level unless it is `inherit`, prompt from the template below. The agent needs the Agent tool itself for its review step, so never pick a type that lacks it.
 3. When its report arrives, verify from the repository root: `git status --porcelain -- . ":(exclude)<feature dir>"` is empty and `git log --oneline <recorded sha>..HEAD` shows at least one commit.
 4. Pass: set `**Status:** done`. Append the report's flags that clear the bar below to `flags.md` under `## NN <ticket H1 title>`, and its `## Review findings` under a `### Review findings` subheading there.
 5. Fail (report says failed, tree dirty, no commit, or the agent errored out): leave `claimed`, append `## NN <ticket H1 title>` to `flags.md` with one line saying what stopped, stop the loop, report.
