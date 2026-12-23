@@ -1,0 +1,20 @@
+{
+  "name": "orkhanfarmanli",
+  "interface": {
+    "displayName": "Orkhan's Plugins"
+  },
+  "plugins": [
+    {
+      "name": "orchestra",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    }
+  ]
+}

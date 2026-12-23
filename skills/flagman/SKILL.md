@@ -1,15 +1,15 @@
 ---
 name: flagman
-description: Use when the user wants to go over a flags.md one entry at a time and decide what gets fixed, invoked as /orchestra:flagman [path/to/flags.md]
+description: Use when the user wants to go over a flags.md one entry at a time and decide what gets fixed, invoked as /orchestra:flagman or /flagman [path/to/flags.md]
 argument-hint: "[path/to/flags.md]"
 disable-model-invocation: true
 ---
 
 # Go over a flags file
 
-Arguments: `$ARGUMENTS`, the path to a `flags.md`, relative to the working directory. With no path, ask for one.
+Arguments: `$ARGUMENTS` (or the path the user passed when invoking this skill), the path to a `flags.md`, relative to the working directory. With no path, ask for one.
 
-You lead the walk and never implement a fix. `/orchestra:fixer` does that later from `fixes.md`. The only files you edit are the flags file, `fixes.md`, the spec and the tickets.
+You lead the walk and never implement a fix. The `fixer` skill does that later from `fixes.md`. The only files you edit are the flags file, `fixes.md`, the spec and the tickets.
 
 ## Setup
 
@@ -43,9 +43,9 @@ Whichever way a point is decided, the plan should end up describing the product.
 
 ## Asking
 
-Put every question to the user through `AskUserQuestion`, one per call. A harness without that tool ends its turn on the question instead.
+Put every question to the user through your harness's structured question tool, one per call (`AskUserQuestion` in Claude Code, `ask_question` in Antigravity, `request_user_input` in Codex). A harness without one ends its turn on the question instead.
 
-A point's question names the ticket and the point in a few words and ends `fix or ignore?`. Its header is `N/M`. Its options are always `Fix` first, then `Ignore`, each described by what choosing it means for the product, in as much detail as the other. `Fix` names the fix the user would be agreeing to. `Ignore` names what the product keeps doing and who, if anyone, would notice. Each description also names the plan line that choice rewrites, when there is one. Append ` (Recommended)` to the label of the one you recommend. The dialog adds its own free-text choice, which is where a question, pushback or a different fix arrives.
+A point's question names the ticket and the point in a few words and ends `fix or ignore?`. Its header is `N/M`. Its options are always `Fix` first, then `Ignore`, each described by what choosing it means for the product, in as much detail as the other. `Fix` names the fix the user would be agreeing to. `Ignore` names what the product keeps doing and who, if anyone, would notice. Each description also names the plan line that choice rewrites, when there is one. Mark the recommended option using your question tool's convention (e.g. append ` (Recommended)` in Claude Code, or put the recommended option first with `(Recommended)` where the tool requires it). The dialog adds its own free-text choice, which is where a question, pushback or a different fix arrives.
 
 ## The answer
 
@@ -57,4 +57,4 @@ After a decision, rewrite the plan line the chosen option named, when there is o
 
 ## End of the walk
 
-When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /orchestra:fixer <fixes path> to implement them.` K counts the entries in `fixes.md` not marked `[fixed]`. With none, say that no fixes are waiting.
+When the last point is decided, the user stops the walk, or Setup finds no points, end the turn on one line, `K fixes in <fixes path>. Run /orchestra:fixer <fixes path> (or /fixer <fixes path>) to implement them.` K counts the entries in `fixes.md` not marked `[fixed]`. With none, say that no fixes are waiting.

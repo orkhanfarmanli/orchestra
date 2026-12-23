@@ -8,7 +8,7 @@
 <h1 align="center">orchestra</h1>
 
 <p align="center">
-  Three Claude Code skills that take a directory of tickets to reviewed commits.<br>
+  Three agent skills that take a directory of tickets to reviewed commits.<br>
   Then they walk you through whatever still needs a human decision.
 </p>
 
@@ -23,11 +23,13 @@
 
 | Skill | Invoked as | What it does |
 | --- | --- | --- |
-| [conductor](skills/conductor/SKILL.md) | `/orchestra:conductor <issues-dir> [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole ticket set, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
-| [flagman](skills/flagman/SKILL.md) | `/orchestra:flagman <path/to/flags.md>` | Walks `flags.md` one entry per turn. You answer fix or ignore, and agreed fixes are copied to `fixes.md`. |
-| [fixer](skills/fixer/SKILL.md) | `/orchestra:fixer <path/to/fixes.md> [model] [--impl-effort=<level>]` | Implements the agreed fixes in `fixes.md` with fresh subagents. Commits nothing. |
+| [conductor](skills/conductor/SKILL.md) | `/orchestra:conductor` or `/conductor <issues-dir> [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]` | Runs one fresh subagent per ticket on the current branch, reviews the whole ticket set, runs fix rounds, and writes what needs you to `flags.md`. Never pushes or opens a PR. |
+| [flagman](skills/flagman/SKILL.md) | `/orchestra:flagman` or `/flagman <path/to/flags.md>` | Walks `flags.md` one entry per turn. You answer fix or ignore, and agreed fixes are copied to `fixes.md`. |
+| [fixer](skills/fixer/SKILL.md) | `/orchestra:fixer` or `/fixer <path/to/fixes.md> [model] [--impl-effort=<level>]` | Implements the agreed fixes in `fixes.md` with fresh subagents. Commits nothing. |
 
 ## Usage
+
+In Claude Code (plugin namespaced):
 
 ```text
 /orchestra:conductor .scratch/<feature-slug>/issues
@@ -35,29 +37,29 @@
 /orchestra:fixer .scratch/<feature-slug>/fixes.md
 ```
 
-The short forms `/conductor`, `/flagman` and `/fixer` also work as long as no other command has taken the name.
+In Antigravity, Codex, and other Agent Skills harnesses — or in Claude Code when no other command has taken the name — use the short forms `/conductor`, `/flagman` and `/fixer` (or ask the agent to run the skill).
 
-`/conductor` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/conductor/PARALLEL.md). `--impl-effort=<level>` on `/conductor` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort. `--review-effort=<level>` on `/conductor` sets the level of the reviews those subagents run. Without the model or these flags, the [settings](#settings) apply.
+`/conductor` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/conductor/PARALLEL.md). `--impl-effort=<level>` on `/conductor` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort. `--review-effort=<level>` on `/conductor` sets the level of the reviews those subagents run. Without the model or these flags, the [settings](#settings) apply. Harness-specific subagent and review behavior is documented in [HARNESSES.md](skills/conductor/HARNESSES.md).
 
 ## Settings
 
-Run `/config` to change the defaults. The orchestra plugin adds a row for each setting there, and a run's own argument or flag takes precedence.
+In **Claude Code**, run `/config` to change the defaults. The orchestra plugin adds a row for each setting there, and a run's own argument or flag takes precedence.
 
-| Setting | Default | Applies to | Overridden by |
-| --- | --- | --- | --- |
-| Subagent model | `opus` | Every subagent `/conductor` and `/fixer` start | `[model]` |
-| Implementation effort | `inherit` | Every subagent `/conductor` and `/fixer` start | `--impl-effort` |
-| Ticket review effort | `high` | The reviews each ticket agent runs | `--review-effort` |
-| Final review effort | `xhigh` | The reviews in `/conductor`'s final review | `--review-effort` |
+| Setting | Claude Code default | Other harnesses default | Applies to | Overridden by |
+| --- | --- | --- | --- | --- |
+| Subagent model | `opus` | `inherit` | Every subagent `/conductor` and `/fixer` start | `[model]` |
+| Implementation effort | `inherit` | `inherit` | Every subagent `/conductor` and `/fixer` start | `--impl-effort` |
+| Ticket review effort | `high` | `high` | The reviews each ticket agent runs | `--review-effort` |
+| Final review effort | `xhigh` | `xhigh` | The reviews in `/conductor`'s final review | `--review-effort` |
 
-`inherit` leaves the effort to the harness. Claude Code saves the settings in `~/.claude/settings.json` under `pluginConfigs["orchestra@orkhanfarmanli"].options`.
+`inherit` leaves the model or effort to the harness. Claude Code saves the settings in `~/.claude/settings.json` under `pluginConfigs["orchestra@orkhanfarmanli"].options`. Other harnesses inherit their own configured model and effort defaults unless overridden by arguments or flags.
 
 ## Why these exist
 
 Matt Pocock's skills produce the spec and the tickets, and his `implement` skill builds one piece of work from them. These three skills cover what was still done by hand around that.
 
 - **Running a whole ticket set.** `/conductor` works through every ticket in dependency order, with one fresh subagent per ticket, and verifies each one's commits before starting the next.
-- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the set as a whole also get Claude Code's built-in correctness review.
+- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the set as a whole also get an independent correctness review (Claude Code's built-in `/review`, or a fresh correctness-review subagent in other harnesses).
 - **A short list for the human.** Early runs put every review finding into `flags.md`. Fix rounds now settle the findings that have one obvious fix, so what remains is what needs your input.
 - **One decision per turn.** Going over `flags.md` by hand in a new session every time became `/flagman`, which gives a summary and a recommendation for each entry and asks fix or ignore.
 - **Deciding apart from fixing.** `/flagman` only evaluates and records what you agreed to. `/fixer` implements those fixes afterwards with fresh subagents.
@@ -72,11 +74,18 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
 
 `/conductor` reaches them in two ways, so both have to be in place.
 
-1. The Claude Code plugin. Ticket agents call `mattpocock-skills:tdd` and `mattpocock-skills:code-review` by their plugin names. They read the `implement` skill's file from the plugin's install directory, because a subagent cannot expand `/implement`.
+1. The skills themselves (`implement`, `tdd`, and `code-review`).
+   - **Claude Code:** install the plugin (`mattpocock-skills:tdd`, `mattpocock-skills:code-review`, and `implement` from the plugin's install directory):
 
-   ```bash
-   claude plugin install mattpocock-skills@claude-plugins-official
-   ```
+     ```bash
+     claude plugin install mattpocock-skills@claude-plugins-official
+     ```
+
+   - **Antigravity, Codex, and other agents:** install them into your agent's skills directory (for example `~/.agents/skills/`):
+
+     ```bash
+     npx skills add mattpocock/skills --skill implement --skill tdd --skill code-review --skill setup-matt-pocock-skills --skill to-spec --skill to-tickets
+     ```
 
 2. Tickets in his local-markdown layout. Run `/setup-matt-pocock-skills` once per repo and pick local files as the issue tracker, then produce the spec with `/to-spec` and the tickets with `/to-tickets`. That gives `/conductor` what it expects:
 
@@ -85,12 +94,16 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
    .scratch/<feature-slug>/issues/<NN>-<slug>.md    **Status:** ready-for-agent, **Blocked by:** ...
    ```
 
-### Also required
+### Agent-specific requirements
 
-- Claude Code v2.1.292 or later.
-- Claude Code's built-in `code-review` skill, which the correctness reviews call at the ticket or final review effort.
+- **Claude Code:** v2.1.292 or later, with its built-in `code-review` (`/review`) skill.
+- **Antigravity:** works out of the box using `invoke_subagent` (`self`) and `ask_question`.
+- **OpenAI Codex CLI:** set `agents.max_depth = 2` (or higher) in `~/.codex/config.toml` if you want ticket subagents to spawn nested review subagents; otherwise reviews run sequentially in-context.
+- **Other agents:** `flagman` works in any agent. `conductor` and `fixer` require a harness that can spawn fresh subagents with file-edit and shell access.
 
 ## Install
+
+### Claude Code
 
 ```bash
 claude plugin marketplace add orkhanfarmanli/orchestra
@@ -101,4 +114,27 @@ Updates are off until you turn them on once. Run `/plugin`, open **Marketplaces*
 
 ```bash
 claude plugin update orchestra@orkhanfarmanli
+```
+
+### Antigravity
+
+```bash
+agy plugin install https://github.com/orkhanfarmanli/orchestra
+```
+
+Or install from a local clone with `agy plugin install /path/to/orchestra`.
+
+### OpenAI Codex CLI
+
+```bash
+codex plugin marketplace add orkhanfarmanli/orchestra
+codex plugin add orchestra@orkhanfarmanli
+```
+
+### Any agent (`npx skills`)
+
+Install the three skills into any Agent Skills-compatible harness (Antigravity, Codex, Cursor, OpenCode, Claude Code, etc.):
+
+```bash
+npx skills add orkhanfarmanli/orchestra
 ```

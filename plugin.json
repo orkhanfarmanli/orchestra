@@ -1,0 +1,11 @@
+{
+  "name": "orchestra",
+  "version": "1.0.0",
+  "description": "Takes a directory of tickets to reviewed commits, then walks you through whatever still needs a human decision.",
+  "author": {
+    "name": "Orkhan"
+  },
+  "repository": "https://github.com/orkhanfarmanli/orchestra",
+  "license": "MIT",
+  "logo": "assets/mark-light.svg"
+}

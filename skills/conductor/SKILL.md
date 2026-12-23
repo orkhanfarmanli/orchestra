@@ -1,17 +1,23 @@
 ---
 name: conductor
-description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:conductor [issues-dir]
+description: Use when the user wants a directory of tickets implemented end to end by one fresh subagent per ticket, invoked as /orchestra:conductor or /conductor [issues-dir]
 argument-hint: "[issues-dir] [model] [--impl-effort=<level>] [--review-effort=<level>] [--parallel[=N]]"
 disable-model-invocation: true
 ---
 
 # Orchestrate a ticket set
 
-Arguments: `$ARGUMENTS`. The first token is the issues directory. The second token, when present, is the **model** for the ticket agents; without it the model is `${user_config.model}`. The feature directory is the issues directory's parent; `spec.md` and `flags.md` live there. You coordinate and verify. You never implement a ticket or a fix yourself.
+Arguments: `$ARGUMENTS` (or the arguments the user passed when invoking this skill). The first token is the issues directory. The second token, when present, is the **model** for the ticket agents; without it the model is `${user_config.model}`. The feature directory is the issues directory's parent; `spec.md` and `flags.md` live there. You coordinate and verify. You never implement a ticket or a fix yourself.
 
 `--impl-effort=<level>`, anywhere in the arguments and not counted as a token above, sets the agents' effort level to `low`, `medium`, `high`, `xhigh` or `max`. Without it the level is `${user_config.impl_effort}`. The level `inherit` means the harness default.
 
-`--review-effort=<level>`, read the same way, sets the level of the reviewers those agents start. `<review effort>` below is that level. Without the flag it is `${user_config.review_effort}` in the ticket prompt and `${user_config.final_review_effort}` in the final review prompt. `<Review effort sentence>` below is "On every Agent call that `mattpocock-skills:code-review` has you make, set `effort` to `<review effort>`."
+`--review-effort=<level>`, read the same way, sets the level of the reviewers those agents start. `<review effort>` below is that level. Without the flag it is `${user_config.review_effort}` in the ticket prompt and `${user_config.final_review_effort}` in the final review prompt. `<Review effort sentence>` below is:
+- In Claude Code: "On every Agent call that `mattpocock-skills:code-review` has you make, set `effort` to `<review effort>`."
+- In other harnesses: "When the code-review skill spawns subagents, run them at `<review effort>` effort if your harness supports per-subagent effort."
+
+If a `${user_config.*}` placeholder above was not expanded by the harness (it still starts with `${` or is empty), treat it as `inherit` for model and `impl_effort`, `high` for `review_effort`, and `xhigh` for `final_review_effort`. `inherit` for model leaves the model to the harness.
+
+If you are not running in Claude Code, read `HARNESSES.md` in this skill's directory before Setup for how your harness spawns subagents, invokes skills, and runs the correctness review.
 
 `--parallel` or `--parallel=N`, anywhere in the arguments and not counted as a token above, switches to parallel mode with at most N tickets in flight (default 3). Without it the run is sequential. In parallel mode, read `PARALLEL.md` in this skill's directory before Setup: it adds worktree setup, replaces the one-at-a-time rule and per-ticket verification, and extends the subagent prompt.
 
@@ -19,7 +25,11 @@ Arguments: `$ARGUMENTS`. The first token is the issues directory. The second tok
 
 1. Resolve the issues directory to an absolute path and list it. Tickets are `NN-slug.md`. Read every ticket's `Status:` and `Blocked by:` lines.
 2. From the repository root run `git status --porcelain -- . ":(exclude)<feature dir>"`. If it prints anything, stop and report: ticket agents commit, and would sweep those changes in. Note the current branch; all work lands there. No new branches, no push, no PR.
-3. In `~/.claude/plugins/installed_plugins.json`, take the `installPath` of the `mattpocock-skills@` entry and find `<installPath>/skills/*/implement/SKILL.md`. That file is the **implement path**. A cloud session gets its plugins from the claude.ai account and can lack that file or entry, so when it gives no path, search for it with `find "$HOME" -name node_modules -prune -o -path '*/skills/*/implement/SKILL.md' -print 2>/dev/null`, then the same search from `/` (pruning `/proc` and `/sys` as well) if that finds nothing, and take a match whose path names mattpocock, or the only match. If neither finds it, stop and report that the mattpocock-skills plugin is missing.
+3. Locate Matt Pocock's `implement`, `tdd`, and `code-review` skills:
+   - **Claude Code plugin:** if `~/.claude/plugins/installed_plugins.json` has a `mattpocock-skills@` entry, take its `installPath` and find `<installPath>/skills/*/implement/SKILL.md` as the **implement path**. Set `<tdd ref>` to `mattpocock-skills:tdd` and `<code-review ref>` to `mattpocock-skills:code-review`.
+   - **Standard skill directories:** otherwise (and in non-Claude harnesses), look for `implement/SKILL.md`, `tdd/SKILL.md`, and `code-review/SKILL.md` in `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, `~/.agents/skills/`, `~/.gemini/config/skills/`, `~/.codex/skills/`, and `~/.claude/skills/`. Set `<tdd ref>` and `<code-review ref>` to their resolved `SKILL.md` paths (and plain names `tdd` / `code-review`).
+   - **Disk fallback:** if neither finds `implement/SKILL.md` (for example in a cloud session), search with `find "$HOME" -name node_modules -prune -o \( -path '*/skills/implement/SKILL.md' -o -path '*/skills/*/implement/SKILL.md' \) -print 2>/dev/null`, then from `/` (pruning `/proc` and `/sys` as well) if empty, preferring a match whose path names `mattpocock` when multiple match. Resolve sibling `tdd/SKILL.md` and `code-review/SKILL.md` beside it (or use `mattpocock-skills:tdd` / `mattpocock-skills:code-review` in Claude Code when the path is inside a Claude plugin).
+   - If `implement/SKILL.md` is still not found, stop and report that Matt Pocock's skills (`implement`, `tdd`, `code-review`) are missing.
 4. `flags.md` in the feature directory carries the **start**, the commit the ticket set began on, as a `Start: <sha>` line under its heading. Later sessions reuse it, so the final review covers every ticket in the set and not only this session's. If the file is missing, create it with a `# <feature directory name> flags` heading and that line, holding `git rev-parse HEAD`. If the file exists without the line, ask the user for the sha and add it.
 
 ## Loop
@@ -29,7 +39,7 @@ A ticket is workable when its `Status:` is `ready-for-agent` and every ticket in
 Per ticket:
 
 1. Set `**Status:** claimed` in the ticket file. Record `git rev-parse HEAD`.
-2. Spawn one fresh agent with the Agent tool: `subagent_type: general-purpose`, `model` set to the model, `effort` set to the effort level unless it is `inherit`, prompt from the template below. The agent needs the Agent tool itself for its review step, so never pick a type that lacks it.
+2. Spawn one fresh subagent with full read, write, shell, and subagent-spawning tools (in Claude Code: `Agent` tool with `subagent_type: general-purpose`; in other harnesses: see `HARNESSES.md`), using the prompt from the template below. Set `model` unless it is `inherit`, and `effort` unless it is `inherit` or unsupported by the harness. Never pick a read-only agent type or one that lacks subagent spawning when the harness supports it.
 3. When its report arrives, verify from the repository root: `git status --porcelain -- . ":(exclude)<feature dir>"` is empty and `git log --oneline <recorded sha>..HEAD` shows at least one commit.
 4. Pass: set `**Status:** done`. Append the report's flags that clear the bar below to `flags.md` under `## NN <ticket H1 title>`, and its `## Review findings` under a `### Review findings` subheading there.
 5. Fail (report says failed, tree dirty, no commit, or the agent errored out): leave `claimed`, append `## NN <ticket H1 title>` to `flags.md` with one line saying what stopped, stop the loop, report.
@@ -40,7 +50,11 @@ An entry earns its place only if a human must decide or do something: a spec or 
 
 ## Correctness review
 
-Call the Skill tool with skill `code-review` and args `<review effort>`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`. Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
+Run an independent correctness review on the target (at `<review effort>` when your harness supports effort):
+- **In Claude Code:** call the Skill tool with skill `code-review` and args `<review effort>`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`.
+- **In other harnesses** (where there is no separate built-in `/review` skill): spawn a fresh subagent (or run a clean review pass if nested subagents are unavailable) to inspect the diff of the target strictly for bugs, wrong results, crashes, data loss, security holes, race conditions, edge-case failures, and broken callers — ignoring style and spec coverage — and return each finding with its `file:line`.
+
+Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
 
 ## Subagent prompt template
 
@@ -49,7 +63,7 @@ Fill every angle-bracket slot, paths as absolute paths and `<recorded sha>` with
 ```text
 Implement ticket <NN>: `<ticket path>`. The spec is `<spec path>`; read both before touching code.
 
-Follow the implement skill: run `cat <implement path>` and do what it says. The Skill tool refuses that skill and a `/implement` line does not expand inside a subagent, so read the file. Its `/tdd` and `/code-review` are `mattpocock-skills:tdd` and `mattpocock-skills:code-review`, invoked through the Skill tool. <Review effort sentence> The spec for `mattpocock-skills:code-review` is `<ticket path>`, read with `<spec path>` for the detail behind its lines. Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
+Follow the implement skill: read `<implement path>` (in Claude Code, run `cat <implement path>`, since the Skill tool refuses it and a `/implement` line does not expand inside a subagent) and do what it says. Its `/tdd` and `/code-review` are `<tdd ref>` and `<code-review ref>` — invoke them through your harness's Skill tool if available, otherwise read their `SKILL.md` files and follow them. <Review effort sentence> The spec for that code review is `<ticket path>`, read with `<spec path>` for the detail behind its lines. Where the repository's AGENTS.md or CLAUDE.md disagrees with the implement skill, the repository wins.
 
 After that review, commit, then run a correctness review with the target `<recorded sha>..HEAD`, and amend its fixes into that commit. <Correctness review paragraph>
 
@@ -75,7 +89,7 @@ Before you fix a finding in either review below, read the ticket behind the code
 
 Tickets in `<issues dir>` that are not `done` have yet to be built. When a finding in either review reports something missing, such as a spec requirement, a caller, a route or a screen, read those tickets. When one of them adds it, the finding is neither fixed nor reported.
 
-First review the run against the whole spec: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`. <Review effort sentence> Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
+First review the run against the whole spec using `<code-review ref>` with fixed point `<start>` and spec `<spec path>` (in Claude Code: call the Skill tool with skill `mattpocock-skills:code-review` and args `fixed point <start>, spec <spec path>`; in other harnesses: read `<code-review ref>` and follow it with fixed point `<start>` and spec `<spec path>`). <Review effort sentence> Check each finding against the code and drop the ones that don't hold. Fix a requirement that a ticket covered but left partial or wrong. A requirement no ticket covered, scope creep, and every Standards finding stay unfixed. All of them go into the report's `## Review findings` section, one line each with its file:line or spec line, the fixed ones starting `[fixed]`. Commit those fixes before the next review.
 
 Then run a correctness review with the target `<start>..HEAD`. <Correctness review paragraph>
 
@@ -90,7 +104,7 @@ When its report arrives, check that `git status --porcelain -- . ":(exclude)<fea
 
 Run these once the final review reports done with a clean tree. They leave `flags.md` holding what was fixed and what needs the user.
 
-1. Collect every review finding in `flags.md`: the `### Review findings` entries and the `## Final review` lists. Bold flags are decisions and stay for the user. Entries that start `[fixed]`, `[refused]` or `[agreed]` are settled, by an earlier round or by the user in a `/orchestra:flagman` walk, and stay as they are. Group the findings by the code they cite, one group per app or feature area, each finding in exactly one group.
+1. Collect every review finding in `flags.md`: the `### Review findings` entries and the `## Final review` lists. Bold flags are decisions and stay for the user. Entries that start `[fixed]`, `[refused]` or `[agreed]` are settled, by an earlier round or by the user in a `flagman` walk, and stay as they are. Group the findings by the code they cite, one group per app or feature area, each finding in exactly one group.
 2. Take one group at a time. Record `git rev-parse HEAD`, then spawn a fresh agent the same way as a ticket agent, with the prompt below.
 3. When its report arrives, verify from the repository root: `git status --porcelain -- . ":(exclude)<feature dir>"` is empty, `git diff <recorded sha>..HEAD` changes only what the report's `## Fixed` list describes, and the report's test commands pass when you rerun them.
 4. Pass: start each of the report's fixed findings with `[fixed]` in `flags.md`. Delete its dropped findings, and any heading left with nothing under it. Append each kept finding's reason to its entry, so the entry says what is unclear or what the user must decide. Fail (report says failed, the agent errored out, a dirty tree, a change outside `## Fixed`, or red tests): leave the group's findings, run no more rounds, and leave its commits for the user.
