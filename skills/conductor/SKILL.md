@@ -30,6 +30,7 @@ If you are not running in Claude Code, read `HARNESSES.md` in this skill's direc
    - **Standard skill directories:** otherwise (and in non-Claude harnesses), look for `implement/SKILL.md`, `tdd/SKILL.md`, and `code-review/SKILL.md` in `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, `~/.agents/skills/`, `~/.gemini/config/skills/`, `~/.codex/skills/`, and `~/.claude/skills/`. Set `<tdd ref>` and `<code-review ref>` to their resolved `SKILL.md` paths (and plain names `tdd` / `code-review`).
    - **Disk fallback:** if neither finds `implement/SKILL.md` (for example in a cloud session), search with `find "$HOME" -name node_modules -prune -o \( -path '*/skills/implement/SKILL.md' -o -path '*/skills/*/implement/SKILL.md' \) -print 2>/dev/null`, then from `/` (pruning `/proc` and `/sys` as well) if empty, preferring a match whose path names `mattpocock` when multiple match. Resolve sibling `tdd/SKILL.md` and `code-review/SKILL.md` beside it (or use `mattpocock-skills:tdd` / `mattpocock-skills:code-review` in Claude Code when the path is inside a Claude plugin).
    - If `implement/SKILL.md` is still not found, stop and report that Matt Pocock's skills (`implement`, `tdd`, `code-review`) are missing.
+   - Outside Claude Code (whenever the harness has no native built-in programmatic review skill distinct from Matt Pocock's `code-review`), also resolve `<correctness-review path>` to the absolute path of `CORRECTNESS_REVIEW.md` in this skill's directory.
 4. `flags.md` in the feature directory carries the **start**, the commit the ticket set began on, as a `Start: <sha>` line under its heading. Later sessions reuse it, so the final review covers every ticket in the set and not only this session's. If the file is missing, create it with a `# <feature directory name> flags` heading and that line, holding `git rev-parse HEAD`. If the file exists without the line, ask the user for the sha and add it.
 
 ## Loop
@@ -50,9 +51,10 @@ An entry earns its place only if a human must decide or do something: a spec or 
 
 ## Correctness review
 
-Run an independent correctness review on the target (at `<review effort>` when your harness supports effort):
-- **In Claude Code:** call the Skill tool with skill `code-review` and args `<review effort>`, followed by the target. This is the built-in review the user runs as `/review`, a different skill from `mattpocock-skills:code-review`.
-- **In other harnesses** (where there is no separate built-in `/review` skill): spawn a fresh subagent (or run a clean review pass if nested subagents are unavailable) to inspect the diff of the target strictly for bugs, wrong results, crashes, data loss, security holes, race conditions, edge-case failures, and broken callers — ignoring style and spec coverage — and return each finding with its `file:line`.
+When pasting `<Correctness review paragraph>` into a ticket or final-review prompt, include only the bullet matching your harness (with `<review effort>` and, for the fallback, `<correctness-review path>` filled), followed by the paragraph below it:
+
+- **Native review skill (Claude Code, or any harness with a built-in programmatic review skill distinct from Matt Pocock's `code-review`):** Run the built-in review skill at `<review effort>` on the target (in Claude Code: call the Skill tool with skill `code-review` and args `<review effort>`, followed by the target — the built-in `/review`, a different skill from `mattpocock-skills:code-review`).
+- **Fallback (Antigravity, Codex, and harnesses without a native programmatic review skill):** Read `<correctness-review path>` and follow its multi-lens review and adversarial verification workflow at `<review effort>` on the target.
 
 Wait for its findings before continuing. Check each finding against the code and drop the ones that don't hold. Fix only the important ones: wrong results, crashes, data loss, security holes, broken callers. Rerun the tests each fix touches. List every confirmed finding in the report's `## Review findings` section, one line each with its file:line, and start each one you fixed with `[fixed]`.
 

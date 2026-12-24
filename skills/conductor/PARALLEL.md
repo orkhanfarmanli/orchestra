@@ -59,5 +59,5 @@ Your worktree is `<worktree path>` on branch `<branch>`. Start every shell comma
 
 The test database and cache are shared with siblings. Run every test as `<worktree test command>` with a 10-minute command timeout (or wait for it to finish if your shell tool backgrounds long commands): its lock waits while a sibling's suite runs. Each run rebuilds the shared test database from the running worktree's migrations, so a sibling's schema appearing or vanishing between your runs is expected. Run lint and format commands inside your worktree.
 
-For the correctness review, use the target `<recorded sha>..<branch>, checked out at <worktree path>, so read files there` instead of `<recorded sha>..HEAD`. Its reviewer starts in the main checkout, where HEAD is not your branch.
+For the correctness review, use the target `<recorded sha>..<branch>, checked out at <worktree path>, so read files there` instead of `<recorded sha>..HEAD`. Reviewers start in the main checkout, where HEAD is not your branch.
 ```

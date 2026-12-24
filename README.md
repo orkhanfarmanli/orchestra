@@ -59,7 +59,7 @@ In **Claude Code**, run `/config` to change the defaults. The orchestra plugin a
 Matt Pocock's skills produce the spec and the tickets, and his `implement` skill builds one piece of work from them. These three skills cover what was still done by hand around that.
 
 - **Running a whole ticket set.** `/conductor` works through every ticket in dependency order, with one fresh subagent per ticket, and verifies each one's commits before starting the next.
-- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the set as a whole also get an independent correctness review (Claude Code's built-in `/review`, or a fresh correctness-review subagent in other harnesses).
+- **A correctness review on top of the spec review.** Matt's `code-review` checks the work against the spec and the repo's standards. Code can pass that and still be wrong, so every ticket and the set as a whole also get an independent correctness review: Claude Code's built-in `/review` when available, or [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md) (effort-scaled parallel specialist reviewers + an adversarial verifier) in harnesses without a native programmatic review skill.
 - **A short list for the human.** Early runs put every review finding into `flags.md`. Fix rounds now settle the findings that have one obvious fix, so what remains is what needs your input.
 - **One decision per turn.** Going over `flags.md` by hand in a new session every time became `/flagman`, which gives a summary and a recommendation for each entry and asks fix or ignore.
 - **Deciding apart from fixing.** `/flagman` only evaluates and records what you agreed to. `/fixer` implements those fixes afterwards with fresh subagents.
@@ -97,8 +97,8 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
 ### Agent-specific requirements
 
 - **Claude Code:** v2.1.292 or later, with its built-in `code-review` (`/review`) skill.
-- **Antigravity:** works out of the box using `invoke_subagent` (`self`) and `ask_question`.
-- **OpenAI Codex CLI:** set `agents.max_depth = 2` (or higher) in `~/.codex/config.toml` if you want ticket subagents to spawn nested review subagents; otherwise reviews run sequentially in-context.
+- **Antigravity:** works out of the box using `invoke_subagent` (`self`), `ask_question`, and the fallback [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md) pipeline.
+- **OpenAI Codex CLI:** set `agents.max_depth = 2` (or higher) in `~/.codex/config.toml` so ticket subagents can run parallel review subagents for Matt's `code-review` and [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md); otherwise reviews run as clean sequential passes in-context.
 - **Other agents:** `flagman` works in any agent. `conductor` and `fixer` require a harness that can spawn fresh subagents with file-edit and shell access.
 
 ## Install
