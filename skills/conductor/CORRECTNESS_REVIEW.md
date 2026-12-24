@@ -34,6 +34,7 @@ At `high`, inspect `<diff stat>` and the diff briefly before dispatching: always
 
 Launch all selected reviewers **in parallel in a single turn** with fresh contexts and read-only, no-subagent instructions:
 
+- **Claude Code (when built-in `/review` is unavailable or shadowed):** `Agent` tool (`subagent_type: general-purpose`, `effort: <review effort>`) for each reviewer in parallel in a single turn.
 - **Antigravity:** `invoke_subagent` with `TypeName: "self"` for each reviewer in the same turn, then end your turn and wait for all reports.
 - **OpenAI Codex CLI:** `spawn_agent` for each reviewer in parallel and wait for all to finish.
 - **Other harnesses:** native subagent tool with file-read and shell access (for `git` and grep).

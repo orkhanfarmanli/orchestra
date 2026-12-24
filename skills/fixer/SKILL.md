@@ -19,7 +19,7 @@ Group the entries by the code they touch, each entry in exactly one group.
 
 ## One group at a time
 
-Per group, spawn one fresh subagent with full read, write, and shell tools (in Claude Code: `Agent` tool with `subagent_type: general-purpose`; in Antigravity: `invoke_subagent` with `TypeName: "self"`, then end your turn and wait for its message; in Codex: `spawn_agent`), setting `model` unless it is `inherit` and `effort` unless it is `inherit` or unsupported by the harness, with this prompt:
+Per group, spawn one fresh subagent with full read, write, and shell tools (in Claude Code: `Agent` tool with `subagent_type: general-purpose`; in Antigravity: `invoke_subagent` with `TypeName: "self"`, then end your turn and wait for its message; in Codex: `spawn_agent`; in other harnesses: your native subagent tool), setting `model` unless it is `inherit` and `effort` unless it is `inherit` or unsupported by the harness, with this prompt:
 
 ```text
 Fix the points below from `<absolute fixes path>`, the agreed fixes from a review of work on the current branch. Each one is copied exactly and ends with the fix the user agreed to.

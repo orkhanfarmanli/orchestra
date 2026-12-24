@@ -37,7 +37,7 @@ In Claude Code (plugin namespaced):
 /orchestra:fixer .scratch/<feature-slug>/fixes.md
 ```
 
-In Antigravity, Codex, and other Agent Skills harnesses — or in Claude Code when no other command has taken the name — use the short forms `/conductor`, `/flagman` and `/fixer` (or ask the agent to run the skill).
+In Antigravity, Codex, Cursor, OpenCode, and other Agent Skills harnesses — or in Claude Code when installed via `npx skills` or when no other command has taken the name — invoke them explicitly with the short forms `/conductor`, `/flagman` and `/fixer` (or `$conductor`, `$flagman`, `$fixer` in Codex). All three skills set `disable-model-invocation: true` so agents never start a ticket loop on their own.
 
 `/conductor` refuses to start on a dirty working tree, because ticket agents commit. `--parallel` runs up to N tickets at once in git worktrees and is described in [PARALLEL.md](skills/conductor/PARALLEL.md). `--impl-effort=<level>` on `/conductor` or `/fixer` runs the subagents at `low`, `medium`, `high`, `xhigh` or `max` effort. `--review-effort=<level>` on `/conductor` sets the level of the reviews those subagents run. Without the model or these flags, the [settings](#settings) apply. Harness-specific subagent and review behavior is documented in [HARNESSES.md](skills/conductor/HARNESSES.md).
 
@@ -96,7 +96,7 @@ Matt Pocock's skills produce the spec and the tickets, and his `implement` skill
 
 ### Agent-specific requirements
 
-- **Claude Code:** v2.1.292 or later, with its built-in `code-review` (`/review`) skill.
+- **Claude Code:** v2.1.292 or later uses its built-in `code-review` (`/review`) skill. Prefer `claude plugin install` for Matt Pocock's skills so `code-review` stays namespaced as `mattpocock-skills:code-review`; if installed via `npx skills` into `.claude/skills/code-review` or `~/.claude/skills/code-review`, `/conductor` automatically falls back to [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md).
 - **Antigravity:** works out of the box using `invoke_subagent` (`self`), `ask_question`, and the fallback [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md) pipeline.
 - **OpenAI Codex CLI:** set `agents.max_depth = 2` (or higher) in `~/.codex/config.toml` so ticket subagents can run parallel review subagents for Matt's `code-review` and [CORRECTNESS_REVIEW.md](skills/conductor/CORRECTNESS_REVIEW.md); otherwise reviews run as clean sequential passes in-context.
 - **Other agents:** `flagman` works in any agent. `conductor` and `fixer` require a harness that can spawn fresh subagents with file-edit and shell access.
@@ -138,3 +138,5 @@ Install the three skills into any Agent Skills-compatible harness (Antigravity, 
 ```bash
 npx skills add orkhanfarmanli/orchestra
 ```
+
+Also install Matt Pocock's prerequisite skills via `npx skills` (see [Prerequisites](#prerequisites)). In Claude Code, installing via `npx skills` skips the `/config` plugin settings UI, so defaults fall back to `inherit` for model and implementation effort (`high` / `xhigh` for reviews) unless overridden by arguments or flags.
